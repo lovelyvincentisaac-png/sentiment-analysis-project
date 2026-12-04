@@ -8,14 +8,16 @@ The application classifies movie reviews as positive or negative and displays a 
 
 The objective was to develop practical experience with NLP, pretrained language models, sentiment classification and application development.
 
-As part of the wider learning project, I also explored model fine-tuning using a custom dataset of 50 labelled reviews (25 positive and 25 negative). The current Streamlit application uses the publicly available DistilBERT model fine-tuned on SST-2, rather than my custom model.
+As part of the wider learning project, I also explored model fine-tuning using a custom dataset of 50 labelled reviews (25 positive and 25 negative). The Streamlit application uses the publicly available DistilBERT model fine-tuned on SST-2 by default. It also supports an optional local custom model.
 
 ## Application Features
 
 - Interactive Streamlit interface
 - Positive and negative sentiment classification
 - Prediction confidence scores and visual progress bar
-- Example movie reviews in the sidebar
+- Clickable example reviews that populate the input field
+- Optional local fine-tuned model selection
+- Long-input truncation and prediction error handling
 - Empty-input validation
 - Model caching to avoid unnecessary reloading
 
@@ -42,7 +44,7 @@ As part of my wider AI Engineering training, I explored fine-tuning a pretrained
 
 The experiment helped me develop an understanding of dataset preparation, tokenisation, attention masks, model training, evaluation and the limitations of small datasets.
 
-The custom model files are excluded from version control. The fine-tuning experiment is not currently reproducible from the published application alone; the application uses the publicly available SST-2 model.
+The custom model files are excluded from version control. The original fine-tuning experiment is not currently reproducible from the published application alone. If you have a saved compatible model and tokenizer, place them in `fine_tuned_sentiment_model/` beside `app.py` and select the local model in the sidebar. Otherwise, the public SST-2 model remains available.
 
 ## Model Limitations
 
@@ -56,6 +58,9 @@ The custom model files are excluded from version control. The fine-tuning experi
 ```text
 sentiment-analysis-project/
 ├── app.py
+├── sentiment-analyzer.py       # Interactive command-line demo
+├── sentiment-analyzer-finetuned.py # Legacy public-model demo
+├── sentiment_analyser.py       # Evaluation script
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -102,12 +107,15 @@ Open the local address provided by Streamlit in your browser. An internet connec
 
 Building an AI application involves more than generating predictions: understanding model limitations, preparing suitable data and creating an accessible user interface are equally important.
 
+## Evaluation
+
+Run `python sentiment_analyser.py` to evaluate the public SST-2 model on a seeded sample of 1,000 IMDB test reviews. The script prints accuracy, precision, recall, F1 and a confusion matrix. The first run downloads the dataset and model. No evaluation results are claimed here until the script has been run.
+
 ## Future Improvements
 
-- Include reproducible fine-tuning code and evaluation results.
-- Add support for loading the custom fine-tuned model.
-- Improve the sidebar example buttons so they populate the review input.
-- Add an application screenshot and simplify the dependencies.
+- Recover the original custom training dataset and fine-tuning code.
+- Evaluate the custom model on independent test data.
+- Add a screenshot of the running application.
 
 ## Disclaimer
 
