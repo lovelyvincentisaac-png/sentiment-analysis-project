@@ -109,12 +109,33 @@ Building an AI application involves more than generating predictions: understand
 
 ## Evaluation
 
-Run `python sentiment_analyser.py` to evaluate the public SST-2 model on a seeded sample of 1,000 IMDB test reviews. The script prints accuracy, precision, recall, F1 and a confusion matrix. The first run downloads the dataset and model. No evaluation results are claimed here until the script has been run.
+Run `python sentiment_analyser.py` with the saved custom model present to compare both models on the same 1,000 reviews from `stanfordnlp/imdb` (test split, shuffle seed 42, maximum 512 tokens). The script reports classification metrics and exports per-review predictions. The first run may download the public model and dataset.
+
+### Recorded comparative results (4 December 2026)
+
+| Metric | Pretrained | Custom fine-tuned |
+|---|---:|---:|
+| Accuracy | 88.10% | 86.80% |
+| Macro precision | 88.16% | 87.29% |
+| Macro recall | 88.05% | 86.66% |
+| Macro F1 | 88.08% | 86.72% |
+| Correct predictions | 881 | 868 |
+
+Confusion matrices (rows = actual negative/positive; columns = predicted negative/positive):
+
+- Pretrained: `[[461, 51], [68, 420]]`
+- Fine-tuned: `[[473, 39], [93, 395]]`
+
+Fine-tuning corrected 12 baseline errors but introduced 25 new errors, reducing accuracy by 1.3 percentage points. Negative recall improved while positive recall declined. The public model remains the default based on this comparison. Small training sample size and distribution shift are possible explanations, not established causes.
+
+Both models also passed manual positive and sarcastic-negative examples but misclassified a positive slang example with high confidence. These exploratory tests do not establish performance on slang generally.
+
+Both model options and the Streamlit prediction workflow were successfully tested locally. The recorded results are from an actual local run, not a claim of improved accuracy after fine-tuning.
 
 ## Future Improvements
 
-- Recover the original custom training dataset and fine-tuning code.
-- Evaluate the custom model on independent test data.
+- Publish the recovered original training notebook and dataset.
+- Consider a separate independent challenge benchmark if further research is needed.
 - Add a screenshot of the running application.
 
 ## Disclaimer
