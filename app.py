@@ -1,64 +1,71 @@
+from pathlib import Path
+
 import streamlit as st
 from transformers import pipeline
 
-# Page config
+BASE_MODEL = "distilbert-base-uncased-finetuned-sst-2-english"
+CUSTOM_MODEL = Path(__file__).resolve().parent / "fine_tuned_sentiment_model"
+
 st.set_page_config(page_title="Sentiment Analyzer", page_icon="🎬", layout="centered")
 
-# Load model (with coaching so it only loads once)
 @st.cache_resource
-def load_model():
-    return pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")
+def load_model(model_name):
+    return pipeline("sentiment-analysis", model=model_name, tokenizer=model_name)
 
-classifier = load_model()
+def select_example(review):
+    st.session_state["review"] = review
+    st.session_state.pop("prediction", None)
 
-# Title and description
+def clear_prediction():
+    st.session_state.pop("prediction", None)
+
 st.title("🎬 Movie Review Sentiment Analyzer")
-st.write("Enter a movie review below to analyze its sentiment!")
+st.write("Enter a movie review to classify its sentiment.")
 
-# Input text area
-user_input = st.text_area("Your Movie Review:", placeholder="Type your review here...", height=150)
+models = {"Pretrained DistilBERT (SST-2)": BASE_MODEL}
+if (CUSTOM_MODEL / "config.json").is_file():
+    models["Local fine-tuned model"] = str(CUSTOM_MODEL)
 
-# Analyze button
-if st.button("Analyze Sentiment", type="primary"):
-    if user_input:
-        # Make prediction
-        with st.spinner("Analyzing..."):
-            result = classifier(user_input)[0]
-
-        # Display results
-        st.divider()
-
-        # Sentiment with color
-        if result['label'] == 'POSITIVE':
-            st.success(f"**Sentiment:** {result['label']} 😊")
-        else:
-            st.error(f"**Sentiment:** {result['label']} 😞")
-
-        # Confidence
-        st.metric("Confidence", f"{result['score']:.2%}")
-
-        # Progress bar for confidence
-        st.progress(result['score'])
-
-    else:
-        st.warning("Please enter some text first!")
-
-# Sidebar with instructions
-st.sidebar.header("Try These Examples:")
-st.sidebar.write("Click to copy to clipboard:")
-
+selected = st.sidebar.selectbox("Model", list(models), on_change=clear_prediction)
+st.sidebar.header("Try these examples")
 examples = [
     "I absolutely loved this movie! The acting was phenomenal and the story was captivating.",
     "This film was a complete waste of time. The plot was predictable and the characters were uninteresting.",
     "An average movie with some good moments, but overall it didn't leave a lasting impression.",
     "The cinematography was stunning, but the storyline was lacking depth and coherence.",
-    "A heartwarming tale that left me in tears. Truly a masterpiece!"
+    "A heartwarming tale that left me in tears. Truly a masterpiece!",
 ]
+for i, example in enumerate(examples):
+    st.sidebar.button(example[:50] + "...", key=f"example_{i}",
+                      on_click=select_example, args=(example,))
 
-for example in examples:
-    if st.sidebar.button(example[:50] + "...", key=example):
-        st.rerun() # this would set the text (simplyfied here)
+user_input = st.text_area("Your Movie Review:", key="review", height=150,
+                          on_change=clear_prediction)
 
-# Footer 
-st.divider()
-st.caption("Built with Streamlit and Hugging Face Transformers")
+if st.button("Analyze Sentiment", type="primary"):
+    clear_prediction()
+    if not user_input.strip():
+        st.warning("Please enter some text first.")
+    else:
+        try:
+            with st.spinner("Analyzing..."):
+                classifier = load_model(models[selected])
+                st.session_state["prediction"] = classifier(
+                    user_input.strip(), truncation=True, max_length=512
+                )[0]
+        except Exception:
+            st.error("Prediction failed. Check the model files, dependencies and internet connection.")
+
+if "prediction" in st.session_state:
+    result = st.session_state["prediction"]
+    label = result["label"]
+    if label.upper() == "POSITIVE":
+        st.success(f"Sentiment: {label}")
+    elif label.upper() == "NEGATIVE":
+        st.error(f"Sentiment: {label}")
+    else:
+        st.info(f"Model label: {label} (check the custom model label mapping)")
+    st.metric("Confidence", f"{result['score']:.2%}")
+    st.progress(float(result["score"]))
+
+st.caption("Binary classification; long reviews are truncated. Confidence is not a guarantee of correctness.")
