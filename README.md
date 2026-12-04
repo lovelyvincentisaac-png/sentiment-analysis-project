@@ -4,6 +4,12 @@ A Natural Language Processing (NLP) application built using Python, Hugging Face
 
 The application classifies movie reviews as positive or negative and displays a model confidence score through an interactive web interface.
 
+## Application Preview
+
+![Working sentiment analysis application](application_preview.png)
+
+Screenshot from local testing using the custom fine-tuned model.
+
 ## Project Overview
 
 The objective was to develop practical experience with NLP, pretrained language models, sentiment classification and application development.
@@ -44,7 +50,7 @@ As part of my wider AI Engineering training, I explored fine-tuning a pretrained
 
 The experiment helped me develop an understanding of dataset preparation, tokenisation, attention masks, model training, evaluation and the limitations of small datasets.
 
-The custom model files are excluded from version control. The original fine-tuning experiment is not currently reproducible from the published application alone. If you have a saved compatible model and tokenizer, place them in `fine_tuned_sentiment_model/` beside `app.py` and select the local model in the sidebar. Otherwise, the public SST-2 model remains available.
+The custom model files are excluded from version control. The original training code and dataset are now included in the repository: see [custom fine-tuning notebook](custom_fine_tuning.ipynb) and [50-review training dataset](sentiment_edge_cases_50.csv). The notebook was originally developed in Google Colab; its environment and file paths may need adjustment when rerunning it. If you have a saved compatible model and tokenizer, place them in `fine_tuned_sentiment_model/` beside `app.py` and select the local model in the sidebar. Otherwise, the public SST-2 model remains available.
 
 ## Model Limitations
 
@@ -61,6 +67,11 @@ sentiment-analysis-project/
 ├── sentiment-analyzer.py       # Interactive command-line demo
 ├── sentiment-analyzer-finetuned.py # Legacy public-model demo
 ├── sentiment_analyser.py       # Evaluation script
+├── baseline_evaluation.ipynb
+├── custom_fine_tuning.ipynb
+├── sentiment_edge_cases_50.csv
+├── comparison_results_1000.csv
+├── application_preview.png
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -111,6 +122,8 @@ Building an AI application involves more than generating predictions: understand
 
 Run `python sentiment_analyser.py` with the saved custom model present to compare both models on the same 1,000 reviews from `stanfordnlp/imdb` (test split, shuffle seed 42, maximum 512 tokens). The script reports classification metrics and exports per-review predictions. The first run may download the public model and dataset.
 
+The [original baseline evaluation notebook](baseline_evaluation.ipynb) and [exported comparative predictions](comparison_results_1000.csv) are available for inspection.
+
 ### Recorded comparative results (4 December 2026)
 
 | Metric | Pretrained | Custom fine-tuned |
@@ -134,9 +147,8 @@ Both model options and the Streamlit prediction workflow were successfully teste
 
 ## Future Improvements
 
-- Publish the recovered original training notebook and dataset.
 - Consider a separate independent challenge benchmark if further research is needed.
-- Add a screenshot of the running application.
+- Evaluate generalisation using a larger, independently labelled dataset of modern slang and sarcasm.
 
 ## Disclaimer
 
