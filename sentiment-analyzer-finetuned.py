@@ -1,31 +1,17 @@
+"""Legacy entry point: uses the public fine-tuned SST-2 model, not custom weights."""
 from transformers import pipeline
 
-# Load a pre trained sentiment analysis model
-print("Loading model...")
-classifier = pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")
-
-print("Model loaded successfully!\n")
-
-#Interactive testing
-def analyse_custom_text():
-    print("="*50)
-    print("Sentiment Analysis - Interactive Mode")
-    print("="*50)
-    print("Type 'quit' to exit.\n")
-
+def main():
+    classifier = pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")
     while True:
-        user_input = input("Enter review: ").strip()
-
-        if user_input.lower() == 'quit':
-            print("\nThanks for using the sentiment analyzer!")
+        review = input("Enter review (or quit): ").strip()
+        if review.lower() == "quit":
             break
+        if not review:
+            print("Please enter some text.")
+            continue
+        result = classifier(review, truncation=True, max_length=512)[0]
+        print(f"Sentiment: {result['label']} | Confidence: {result['score']:.2%}")
 
-        if user_input:
-            result = classifier(user_input)[0]
-            print(f"Sentiment: {result['label']}")
-            print(f"Confidence: {result['score']:.2%}\n")
-        else:
-            print("Please enter some text.\n")
-
-            # Run interactive code
-analyse_custom_text()
+if __name__ == "__main__":
+    main()
